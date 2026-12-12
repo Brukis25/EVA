@@ -1,0 +1,40 @@
+# Volitelný Home Assistant package: /config/packages/ewg7_energy.yaml
+# Pokud jste zdrojové entity přejmenovali, upravte jejich ID zde.
+# VT/NT mají vlastní zdrojové čítače: nenastavujte přepínání tariffs.
+utility_meter:
+  ewg7_odber_dnes:
+    name: EWG7 odběr dnes
+    unique_id: ewg7_odber_dnes
+    source: sensor.elektromer_ewg7_celkovy_odber
+    cycle: daily
+    periodically_resetting: false
+  ewg7_odber_mesic:
+    name: EWG7 odběr tento měsíc
+    unique_id: ewg7_odber_mesic
+    source: sensor.elektromer_ewg7_celkovy_odber
+    cycle: monthly
+    periodically_resetting: false
+  ewg7_vt_dnes:
+    name: EWG7 VT dnes
+    unique_id: ewg7_vt_dnes
+    source: sensor.elektromer_ewg7_odber_vt
+    cycle: daily
+    periodically_resetting: false
+  ewg7_vt_mesic:
+    name: EWG7 VT tento měsíc
+    unique_id: ewg7_vt_mesic
+    source: sensor.elektromer_ewg7_odber_vt
+    cycle: monthly
+    periodically_resetting: false
+  ewg7_nt_dnes:
+    name: EWG7 NT dnes
+    unique_id: ewg7_nt_dnes
+    source: sensor.elektromer_ewg7_odber_nt
+    cycle: daily
+    periodically_resetting: false
+  ewg7_nt_mesic:
+    name: EWG7 NT tento měsíc
+    unique_id: ewg7_nt_mesic
+    source: sensor.elektromer_ewg7_odber_nt
+    cycle: monthly
+    periodically_resetting: false

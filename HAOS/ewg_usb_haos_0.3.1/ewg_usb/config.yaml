@@ -1,0 +1,23 @@
+name: EWG7 USB Meter
+version: "0.3.1"
+slug: ewg_usb
+description: Lokální čtení elektroměru přes USB brány EWG7 do MQTT.
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: manual
+init: false
+uart: true
+services:
+  - mqtt:need
+map:
+  - share:rw
+options:
+  serial_port: ""
+  status_log_minutes: 15
+  diagnostic_capture_minutes: 0
+schema:
+  serial_port: device(subsystem=tty)
+  status_log_minutes: int(0,60)
+  diagnostic_capture_minutes: int(0,30)
