@@ -11,6 +11,7 @@ __pycache__/
 *.elf
 *.o
 *.tmp
+*.zip
 meter_state.json
 options.json
 secrets.yaml

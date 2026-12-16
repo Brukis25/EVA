@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import uuid
 
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 EXPIRE = 180
 METRICS = {
     1: ("power_import", "Okamžitý odběr", "power", "W", "measurement"),

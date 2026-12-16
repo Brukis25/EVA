@@ -7,11 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import zipfile
 
 ROOT = Path(__file__).resolve().parent
-RELEASE = ROOT / "HAOS" / "ewg_usb_haos_0.3.1"
-ADDON = RELEASE / "ewg_usb"
+ADDON = ROOT / "HAOS" / "ewg_usb"
 sys.path[:0] = [str(ADDON / "src"), str(ROOT / "Odchyt")]
 from meter import Meter, VERSION
 from protocol import packets
@@ -40,19 +38,14 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def check_package():
-    files = {f.relative_to(RELEASE).as_posix(): f for f in ADDON.rglob("*")
-             if f.is_file() and "__pycache__" not in f.parts}
-    with zipfile.ZipFile(RELEASE.parent / (RELEASE.name + ".zip")) as archive:
-        check(archive.testzip() is None, "Chyba kontrolního součtu v ZIP.")
-        check(sorted(archive.namelist()) == sorted(files), "Jiný seznam souborů v ZIP.")
-        for name, f in files.items():
-            check(f.read_bytes() == archive.read(name), f"Odlišný soubor v ZIP {name}.")
+def check_versions():
     check(f'version: "{VERSION}"' in (ADDON / "config.yaml").read_text(encoding="utf-8"),
           "Nesouhlasí verze v config.yaml.")
     check(f'io.hass.version="{VERSION}"' in (ADDON / "Dockerfile").read_text(encoding="utf-8"),
           "Nesouhlasí verze v Dockerfile.")
-    print(f"ZIP {VERSION} odpovídá zdrojům, {len(files)} souborů.", flush=True)
+    check((ADDON / "CHANGELOG.md").read_text(encoding="utf-8").startswith(f"# {VERSION}\n"),
+          "CHANGELOG.md nezačíná aktuální verzí.")
+    print(f"Verze {VERSION} souhlasí v meter.py, config.yaml, Dockerfile a CHANGELOG.md.", flush=True)
 
 
 def check_log(path, expected):
@@ -123,7 +116,7 @@ def main():
     for folder in (ADDON / "tests", ROOT / "Odchyt"):
         subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", str(folder)],
                        cwd=ROOT, check=True)
-    check_package()
+    check_versions()
     for name, expected in LOGS.items():
         check_log(args.original / name, expected)
     for name, expected in CAPTURES.items():
@@ -134,5 +127,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Kontrola se nezdařila. {exc}")
