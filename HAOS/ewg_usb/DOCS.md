@@ -1,20 +1,29 @@
-# EWG7 USB Meter 0.3.1
+# EWG7 USB Meter
 
 Lokální doplněk pro ověřenou sestavu Sagemcom XT211 (EG.D) → EOS7-HAN → rádio
 → EWG7 → USB → HAOS/MQTT. Raspberry Pi 5 používá aarch64.
 Mapování vychází z vašich odchytů, fotografií elektroměru a porovnání CSV historie.
+Změny jednotlivých verzí jsou v záložce Changelog.
 
-## Aktualizace z 0.1.1, 0.2.0 nebo 0.3.0
+## Aktualizace z dřívější verze
+
+Aktualizace navazuje na dosavadní entity, historii a čítače, pokud zůstane
+zachovaná složka `/addons/ewg_usb` a data doplňku. Proto:
+
+- doplněk neodinstalovávejte a nemažte zařízení MQTT,
+- neinstalujte ho znovu jako nový doplněk ani z jiného repozitáře doplňků.
+  Nová instalace má prázdná data, vytvoří novou identitu a všech 24 entit
+  by vzniklo znovu bez historie,
+- nemažte ani nepřepisujte `/data/meter_state.json`.
 
 1. Zálohujte doplněk včetně jeho dat. Zastavte EWG7 USB Meter.
-   Neodinstalovávejte jej a nemažte zařízení MQTT.
-2. Rozbalte `ewg_usb_haos_0.3.1.zip`. Otevřete sdílenou složku `addons` na svém
+2. Rozbalte instalační ZIP. Otevřete sdílenou složku `addons` na svém
    serveru HAOS. Ve Windows použijte `\\ADRESA_HA\addons`, na Fedoře
    `smb://ADRESA_HA/addons`. Za `ADRESA_HA` dosaďte název nebo IP svého serveru.
 3. Přepište obsah původní složky `ewg_usb` novou složkou z archivu.
    Správná cesta je `/addons/ewg_usb/config.yaml`, nikoli dvakrát vnořená složka.
 4. V HA otevřete obchod doplňků/aplikací → ⋮ → Zkontrolovat aktualizace.
-   U EWG7 USB Meter zvolte Aktualizovat na 0.3.1. Sestavení potřebuje internet.
+   U EWG7 USB Meter zvolte Aktualizovat. Sestavení potřebuje internet.
 5. V konfiguraci ponechte svou dosavadní USB cestu. Výchozí nové volby:
 
    ```yaml
@@ -32,22 +41,15 @@ Mapování vychází z vašich odchytů, fotografií elektroměru a porovnání 
    při prvním příjmu například `Aktuální tarif: VT.`.
    Při bezproblémovém provozu se další souhrnný řádek logu objeví až za 15 minut.
 8. Na stránce doplňku zapněte Spouštět při startu, pokud chcete automatický
-   start po zapnutí Raspberry Pi. Nastavení existující instalace se nemění.
+   start po zapnutí Raspberry Pi. Doporučujeme zapnout také Watchdog: když
+   doplněk neočekávaně skončí, Home Assistant ho sám znovu spustí.
+   Nastavení existující instalace se aktualizací nemění.
 
 Identita zařízení, unique_id senzorů, jejich názvy, MQTT témata a energetické
 čítače se zachovávají. Tím aktualizace zachová vazbu na stávající historii,
 automatizace i grafy. Není potřeba měnit broker nebo přihlašovací údaje.
 Při změně samotného elektroměru/EOS7-HAN je potřeba samostatná migrace;
 ochranou uložené identity se jiný senzor záměrně ignoruje.
-
-## Co opravuje 0.3.1
-
-Při obnově MQTT během čtení USB doplněk zpracuje první novou dávku. Když
-klient MQTT odmítne odeslat stav, doplněk požádá o označení hodnoty jako
-nedostupné. Další pokus proběhne nejdříve za dvě sekundy. Pro každou hodnotu
-čeká v paměti nejvýše jeden vzorek. Novější ho nahradí. Při výpadku USB,
-obnově MQTT, startu HA nebo po 180 sekundách od příjmu se starý vzorek zahodí.
-Čítače se i při opakovaném odeslání nejprve ukládají na disk.
 
 Pokud doplněk ohlásí neplatný `/data/meter_state.json`, zachovejte soubor
 a zkontrolujte zálohu stejného elektroměru. Vymazáním souboru by se vytvořila
@@ -150,7 +152,7 @@ Provozní čítače jsou pouze v RAM a resetují se při restartu doplňku. Poč
 startů EWG7 zahrnuje i první zachycený start; zprávy stejného startu slučuje 30 s.
 
 „Verze doplňku“ je verze tohoto programu. Hodnota v poli firmware zařízení
-je označena textem „Doplněk 0.3.1“. Skutečnou verzi EWG7 z ní nelze vyvozovat.
+je označena textem „Doplněk“ a číslem verze. Skutečnou verzi EWG7 z ní nelze vyvozovat.
 
 ## Volitelný krátký záznam pro další rozbor
 
@@ -207,7 +209,7 @@ integrace MQTT mají být v HA aktivní. Přihlašování k brokeru obstará Sup
 Port nesmí zároveň číst jiný doplněk nebo sériový terminál. Kontroluje se
 Espressif VID/PID 303a:1001; ochranný režim ponechte zapnutý.
 
-- Při chybě interní konfigurace MQTT ověřte Mosquitto a verzi 0.3.1. Při chybějícím
+- Při chybě interní konfigurace MQTT ověřte Mosquitto a verzi doplňku. Při chybějícím
   SUPERVISOR_TOKEN musí Dockerfile obsahovat `/command/with-contenv`.
 - USB nelze otevřít: ověřte dostupnost a obsazenost původního portu.
 - Stav „částečná“: některé skupiny nepřicházejí nebo jsou odmítané. Aktivujte
@@ -226,8 +228,9 @@ Podrobnosti jsou v `VALIDATION.md`. Offline testy zahrnují rozpoznávání tari
 samostatnou dostupnost, celý hlavní běh s náhradami USB/MQTT, migraci identity,
 sloučení zápisů, selhání disku, obnovu USB/MQTT, čerstvost jednotlivých hodnot,
 trvale stejné čítače, rozdělené/poškozené rámce a omezení diagnostického souboru.
-Základ 0.1.1 byl podle záznamů ověřen na vašem HAOS. Verze 0.3.1 vyžaduje
-ověření sestavení kontejneru a fyzického provozu na Raspberry Pi.
+Základ 0.1.1 byl podle záznamů ověřen na vašem HAOS. Testy a sestavení
+kontejneru pro aarch64 i amd64 se spouštějí automaticky na GitHubu.
+Fyzický provoz na Raspberry Pi je třeba ověřit po každé aktualizaci.
 
 ## Podklady
 

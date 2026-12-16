@@ -1,5 +1,9 @@
 # Ověření EWG7 USB Meter 0.3.1
 
+Verze 0.3.2 nemění kód doplňku, jen připíná základní obraz kontejneru.
+Výsledky níže proto platí i pro ni. Testy a sestavení kontejneru teď
+po každé změně spouští GitHub Actions.
+
 Kontrola proběhla 12. 12. 2026 ve Windows s Pythonem 3.12.16.
 Všech 56 testů doplňku prošlo. Mimo instalační balíček prošlo ještě
 šest testů samostatného nástroje `Odchyt/ewg_probe.py`.

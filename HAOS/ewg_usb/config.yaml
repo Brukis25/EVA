@@ -1,5 +1,5 @@
 name: EWG7 USB Meter
-version: "0.3.1"
+version: "0.3.2"
 slug: ewg_usb
 description: Lokální čtení elektroměru přes USB brány EWG7 do MQTT.
 arch:

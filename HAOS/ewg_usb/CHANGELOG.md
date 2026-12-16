@@ -1,3 +1,12 @@
+# 0.3.2
+
+- Beze změny chování. Kód čtení, MQTT témata, entity, jejich identifikátory
+  a soubor `/data/meter_state.json` jsou stejné jako v 0.3.1.
+- Základní obraz je pevně `ghcr.io/home-assistant/base:3.24-2026.11.1`
+  místo `latest`. Stejný ZIP se tak sestaví vždy stejně.
+- Návod pro opravy z 0.3.1 přesunut z DOCS.md sem. Doplněno, jak aktualizovat
+  bez ztráty entit, a doporučení zapnout Watchdog.
+
 # 0.3.1
 
 - Po obnovení MQTT nebo startu Home Assistantu během čekání na USB se první
@@ -12,6 +21,11 @@
 - Offline testy lze spustit také ve Windows. Na HAOS zůstala zachována
   synchronizace souboru i adresáře a ochrana proti symbolickým odkazům.
 - Všech 24 entit, formát uložených dat, MQTT témata a volby doplňku zůstávají.
+- Klient MQTT může odmítnout odeslat stav. Pak doplněk požádá o označení
+  hodnoty jako nedostupné. Další pokus proběhne nejdříve za dvě sekundy.
+  Pro každou hodnotu čeká v paměti nejvýše jeden vzorek, novější ho nahradí.
+  Při výpadku USB, obnově MQTT, startu HA nebo po 180 sekundách od příjmu se
+  starý vzorek zahodí. Čítače se i při opakovaném odeslání nejprve ukládají na disk.
 
 # 0.3.0
 
